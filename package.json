@@ -1,0 +1,11 @@
+{
+  "name": "resmon-dashboard",
+  "version": "1.0.0",
+  "description": "See which FiveM resources cost the most time, from profiler recordings, in your browser",
+  "private": true,
+  "scripts": { "test": "node --test", "sample": "node examples/make-sample.js" },
+  "engines": { "node": ">=18" },
+  "keywords": ["fivem", "resmon", "profiler", "dashboard"],
+  "author": "hatingnights",
+  "license": "MIT"
+}

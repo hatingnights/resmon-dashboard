@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>resmon-dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>resmon<span>-dashboard</span></h1>
+    <p>Files are read in your browser. Nothing is uploaded.</p>
+  </header>
+
+  <main>
+    <label id="drop">
+      <input id="files" type="file" accept=".json,application/json" multiple>
+      <strong>Drop profiler recordings here</strong>
+      <span>or click to choose. In the server console: <code>profiler record 500</code>, then <code>profiler saveJSON run.json</code></span>
+    </label>
+    <p id="error" role="alert" hidden></p>
+
+    <section id="report" hidden>
+      <div class="filters">
+        <label>Recording <select id="recording"></select></label>
+      </div>
+      <div id="tiles" class="tiles"></div>
+
+      <div class="card">
+        <h2>Script time per frame</h2>
+        <p id="chart-note" class="note"></p>
+        <div id="legend" class="legend"></div>
+        <div id="chart"></div>
+        <div id="tooltip" class="tooltip" hidden></div>
+      </div>
+
+      <div class="card">
+        <h2>Resources</h2>
+        <p class="note">Click a row to see where its time goes.</p>
+        <div class="scroll"><table id="resources"></table></div>
+      </div>
+
+      <div class="card" id="compare-card" hidden>
+        <h2>Comparison</h2>
+        <p class="note">Average ms per frame in each recording, in the order the files were loaded.</p>
+        <div class="scroll"><table id="compare"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="analyze.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
