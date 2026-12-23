@@ -43,6 +43,10 @@
 
   function render() {
     const { report } = recordings[Number(byId('recording').value)];
+    byId('ignored').hidden = report.ignoredSpans === 0;
+    byId('ignored').textContent =
+      `Function-level entries from "profiler resource" are not shown (${report.ignoredSpans} of them). ` +
+      'The times here come from the tick and event entries only.';
     tiles(report);
     chart(report);
     resources(report);
@@ -83,6 +87,7 @@
       const sampled = downsample(line.values, 300);
       step = sampled.step;
       line.points = sampled.points;
+      line.at = sampled.at;
     }
     byId('chart-note').textContent =
       step === 1 ? 'Milliseconds, one point per frame.' : `Milliseconds. Each point is the worst of ${step} frames.`;
@@ -128,9 +133,14 @@
       cross.setAttribute('x1', x(index));
       cross.setAttribute('x2', x(index));
       cross.setAttribute('visibility', 'visible');
+      const start = index * step + 1;
+      // with grouped frames, each line may have its worst one in a different frame: name it
+      const frameOf = (line) => (step === 1 ? '' : ` (frame ${line.at[index] + 1})`);
       tooltip.replaceChildren(
-        el('b', {}, `Frame ${index * step + 1}`),
-        ...lines.map((line) => el('div', {}, key(line.color), `${line.name}: ${fmt(line.points[index])}`)),
+        el('b', {}, step === 1 ? `Frame ${start}` : `Frames ${start}–${Math.min(report.frames, start + step - 1)}`),
+        ...lines.map((line) =>
+          el('div', {}, key(line.color), `${line.name}: ${fmt(line.points[index])}${frameOf(line)}`),
+        ),
       );
       tooltip.hidden = false;
       const card = tooltip.parentElement.getBoundingClientRect();
@@ -166,6 +176,9 @@
         { colspan: 5 },
         ...item.scopes.map((scope) => el('div', {}, `${fmt(scope.totalMs)} total: ${scope.label}`)),
       );
+      if (item.more.count > 0) {
+        cell.append(el('div', {}, `+ ${item.more.count} more not listed: ${fmt(item.more.totalMs)} total`));
+      }
       const detail = el('tr', { class: 'detail' }, cell);
       detail.hidden = true;
       const toggle = () => {

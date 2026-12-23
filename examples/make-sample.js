@@ -20,9 +20,10 @@ for (let frame = 0; frame < 240; frame++) {
     const time = Math.round(cost * spike * (1 + 0.3 * Math.sin(frame / (7 + index))));
     push('B', `tick (${name})`);
     ts += Math.round(time * 0.2);
-    push('B', `thread @${name}/client/main.lua:10`);
+    // FiveM names a Lua thread after its file and the first and last line of its function
+    push('B', `thread @${name}/client/main.lua[10..24]`);
     ts += Math.round(time * 0.8);
-    push('E', `thread @${name}/client/main.lua:10`);
+    push('E', `thread @${name}/client/main.lua[10..24]`);
     push('E', `tick (${name})`);
   });
   push('E', 'Resource Manager Tick');
